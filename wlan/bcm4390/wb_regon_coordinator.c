@@ -337,7 +337,7 @@ wl2wbrc_wlan_init(void *wl_hdl)
 	wbrc_data->wl_hdl = wl_hdl;
 #ifdef WBRC_HW_QUIRKS
 	wbrc_data->chipid = chipid;
-	pr_err("%s: called for chipid %x\n", __func__, chipid);
+	pr_info("%s: called for chipid %x\n", __func__, chipid);
 #endif /* WBRC_HW_QUIRKS */
 }
 
@@ -354,19 +354,19 @@ wbrc_bt_dev_open(struct inode *inodep, struct file *filep)
 	WBRC_LOCK(wbrc_mutex);
 	wbrc_data = g_wbrc_data;
 	if (!wbrc_data) {
-		pr_err("%s: wbrc not inited !\n", __func__);
+		pr_info("%s: wbrc not inited !\n", __func__);
 		WBRC_UNLOCK(wbrc_mutex);
 		return -EFAULT;
 	}
 
 	if (!wbrc_data->wl_hdl) {
-		pr_err("%s: wl not inited !\n", __func__);
+		pr_info("%s: wl not inited !\n", __func__);
 		WBRC_UNLOCK(wbrc_mutex);
 		return -EFAULT;
 	}
 
 	if (wbrc_data->bt_dev_opened) {
-		pr_err("%s already opened\n", __func__);
+		pr_info("%s already opened\n", __func__);
 		WBRC_UNLOCK(wbrc_mutex);
 		return -EFAULT;
 	}
@@ -380,50 +380,50 @@ wbrc_bt_dev_open(struct inode *inodep, struct file *filep)
 	if (state == BT_ON_IN_PROGRESS ||
 		state == BT_FW_DWNLD_IN_PROGRESS) {
 		WBRC_STATE_UNLOCK(wbrc_data);
-		pr_err("%s: Unexpected state %u !\n", __func__, state);
+		pr_info("%s: Unexpected state %u !\n", __func__, state);
 		goto exit;
 	}
 
 	if (state == WLAN_ON_IN_PROGRESS ||
 		state == WLAN_OFF_IN_PROGRESS) {
 		WBRC_STATE_UNLOCK(wbrc_data);
-		pr_err("%s: state=%u, wait for WLAN ON/OFF to finish \n", __func__, state);
+		pr_info("%s: state=%u, wait for WLAN ON/OFF to finish \n", __func__, state);
 		/* Wait till wlan is ON. i.e, state change to IDLE */
 		tmo_ret = wbrc_wait_on_condition(&wbrc_data->state_change_waitq,
 			WBRC_WAIT_TIMEOUT, &wbrc_data->state, IDLE);
 		if (tmo_ret <= 0) {
-			pr_err("%s: WLAN ON/OFF timed out !\n", __func__);
+			pr_info("%s: WLAN ON/OFF timed out !\n", __func__);
 			/* return error if WLAN ON times out, else there is a chance
 			 * that BTHal can proceed with BT FW dwnld without
 			 * WLAN FW running first
 			 */
 			return -EFAULT;
 		} else {
-			pr_err("%s: WLAN ON/OFF finished\n", __func__);
+			pr_info("%s: WLAN ON/OFF finished\n", __func__);
 		}
 		WBRC_STATE_LOCK(wbrc_data);
 	}
 
 	wbrc_data->state = BT_ON_IN_PROGRESS;
-	pr_err("%s: state -> BT_ON_IN_PROGRESS \n", __func__);
+	pr_info("%s: state -> BT_ON_IN_PROGRESS \n", __func__);
 
 	WBRC_STATE_UNLOCK(wbrc_data);
 
 #ifdef WBRC_WLAN_ON_FIRST_ALWAYS
 	/* turn on wlan - will return immediately if wlan is already on */
-	pr_err("%s: turn WLAN ON ... \n", __func__);
+	pr_info("%s: turn WLAN ON ... \n", __func__);
 	err = wbrc2wl_wlan_on_request(wbrc_data->wl_hdl);
 	if (err) {
-		pr_err("%s: WLAN failed to turn ON ! err=%d\n", __func__, err);
+		pr_info("%s: WLAN failed to turn ON ! err=%d\n", __func__, err);
 	} else {
-		pr_err("%s: WLAN is ON \n", __func__);
+		pr_info("%s: WLAN is ON \n", __func__);
 	}
 #endif /* WBRC_WLAN_ON_FIRST_ALWAYS */
 
 	/* change state back to IDLE */
 	WBRC_STATE_LOCK(wbrc_data);
 	wbrc_data->state = IDLE;
-	pr_err("%s: state -> IDLE \n", __func__);
+	pr_info("%s: state -> IDLE \n", __func__);
 	WBRC_STATE_UNLOCK(wbrc_data);
 
 #ifdef WBRC_WLAN_ON_FIRST_ALWAYS
@@ -441,17 +441,17 @@ exit:
 	WBRC_LOCK(wbrc_mutex);
 	wbrc_data = g_wbrc_data;
 	if (!wbrc_data) {
-		pr_err("%s: wbrc not inited in exit\n", __func__);
+		pr_info("%s: wbrc not inited in exit\n", __func__);
 		WBRC_UNLOCK(wbrc_mutex);
 		return ret;
 	}
 
 	wbrc_data->bt_dev_opened = TRUE;
-	pr_err("%s Device opened %d time(s)\n", __func__,
+	pr_info("%s Device opened %d time(s)\n", __func__,
 		wbrc_data->bt_dev_opened);
 	WBRC_UNLOCK(wbrc_mutex);
 
-	pr_err("%s Done\n", __func__);
+	pr_info("%s Done\n", __func__);
 	return ret;
 }
 
@@ -799,7 +799,7 @@ wl2wbrc_wlan_off(void)
 
 	pr_info("%s: enter \n", __func__);
 	if (!wbrc_data) {
-		pr_err("%s: not allocated mem\n", __func__);
+		pr_info("%s: not allocated mem\n", __func__);
 		return WBRC_ERR;
 	}
 
@@ -811,21 +811,21 @@ wl2wbrc_wlan_off(void)
 		state == BT_FW_DWNLD_IN_PROGRESS) {
 		WBRC_STATE_UNLOCK(wbrc_data);
 		/* wait for state to change to IDLE */
-		pr_err("%s: state=%u, wait for state to become IDLE \n",
+		pr_info("%s: state=%u, wait for state to become IDLE \n",
 			__func__, state);
 		tmo_ret = wbrc_wait_on_condition(&wbrc_data->state_change_waitq,
 			WBRC_WAIT_TIMEOUT, &wbrc_data->state, IDLE);
 		if (tmo_ret <= 0) {
-			pr_err("%s: wait for state to change to IDLE timed out !\n", __func__);
+			pr_info("%s: wait for state to change to IDLE timed out !\n", __func__);
 			ret = WBRC_ERR;
 		} else {
-			pr_err("%s: state is now IDLE \n", __func__);
+			pr_info("%s: state is now IDLE \n", __func__);
 		}
 		WBRC_STATE_LOCK(wbrc_data);
 	}
 
 	wbrc_data->state = WLAN_OFF_IN_PROGRESS;
-	pr_err("%s: state -> WLAN_OFF_IN_PROGRESS \n", __func__);
+	pr_info("%s: state -> WLAN_OFF_IN_PROGRESS \n", __func__);
 	WBRC_STATE_UNLOCK(wbrc_data);
 
 	return ret;
@@ -840,7 +840,7 @@ wl2wbrc_wlan_off_finished(void)
 	int ret = 0;
 
 	if (!wbrc_data) {
-		pr_err("%s: not allocated mem\n", __func__);
+		pr_info("%s: not allocated mem\n", __func__);
 		return WBRC_ERR;
 	}
 
@@ -849,9 +849,9 @@ wl2wbrc_wlan_off_finished(void)
 	if (state == WLAN_OFF_IN_PROGRESS) {
 		wbrc_data->state = IDLE;
 		wake_up(&wbrc_data->state_change_waitq);
-		pr_err("%s: state -> IDLE \n", __func__);
+		pr_info("%s: state -> IDLE \n", __func__);
 	} else {
-		pr_err("%s: unexpected state %u ! \n", __func__, state);
+		pr_info("%s: unexpected state %u ! \n", __func__, state);
 		ret = WBRC_ERR;
 	}
 	WBRC_STATE_UNLOCK(wbrc_data);
@@ -909,23 +909,23 @@ wl2wbrc_wlan_before_regoff(void)
 		return;
 	}
 
-	pr_err("%s: enter \n", __func__);
+	pr_info("%s: enter \n", __func__);
 	WBRC_ONOFF_LOCK(wbrc_data);
 	if (wbrc_data->bt_regon_inprogress) {
 		WBRC_ONOFF_UNLOCK(wbrc_data);
-		pr_err("%s: wait for BT regon to finish... \n", __func__);
+		pr_info("%s: wait for BT regon to finish... \n", __func__);
 		tmo_ret = wbrc_wait_on_condition(&wbrc_data->onoff_waitq,
 			WBRC_ONOFF_WAIT_TIMEOUT, &wbrc_data->bt_regon_inprogress, FALSE);
 		if (tmo_ret <= 0) {
-			pr_err("%s: wait for BT regon to finish timed out !\n", __func__);
+			pr_info("%s: wait for BT regon to finish timed out !\n", __func__);
 		} else {
-			pr_err("%s: BT regon finished \n", __func__);
+			pr_info("%s: BT regon finished \n", __func__);
 		}
 		WBRC_ONOFF_LOCK(wbrc_data);
 	}
 	wbrc_data->wl_regoff_inprogress = TRUE;
 	WBRC_ONOFF_UNLOCK(wbrc_data);
-	pr_err("%s: exit \n", __func__);
+	pr_info("%s: exit \n", __func__);
 }
 
 void
@@ -938,11 +938,11 @@ wl2wbrc_wlan_after_regoff(void)
 	}
 
 	wbrc_data->wl_after_regoff_ts = wbrc_sysuptime_ns();
-	pr_err("%s: enter \n", __func__);
+	pr_info("%s: enter \n", __func__);
 	WBRC_ONOFF_LOCK(wbrc_data);
 	wbrc_data->wl_regoff_inprogress = FALSE;
 	WBRC_ONOFF_UNLOCK(wbrc_data);
-	pr_err("%s: exit \n", __func__);
+	pr_info("%s: exit \n", __func__);
 }
 
 void
@@ -957,13 +957,13 @@ wl2wbrc_wlan_before_regon(void)
 	}
 
 	curts = wbrc_sysuptime_ns();
-	pr_err("%s: enter \n", __func__);
+	pr_info("%s: enter \n", __func__);
 
 	if (wbrc_data->bt_after_regoff_ts && curts &&
 		(wbrc_data->bt_after_regoff_ts < curts) &&
 		((curts - wbrc_data->bt_after_regoff_ts) <
 		 (MIN_REGOFF_TO_REGON_DELAY * NSEC_PER_MSEC))) {
-		pr_err("%s: WL_REG_ON requested within %u ms of last BT_REG_OFF !"
+		pr_info("%s: WL_REG_ON requested within %u ms of last BT_REG_OFF !"
 			" curts=%llu ns; bt_after_regoff_ts=%llu ns\n", __func__,
 			MIN_REGOFF_TO_REGON_DELAY, curts, wbrc_data->bt_after_regoff_ts);
 	}
@@ -971,7 +971,7 @@ wl2wbrc_wlan_before_regon(void)
 		(wbrc_data->wl_after_regoff_ts < curts) &&
 		((curts - wbrc_data->wl_after_regoff_ts) <
 		 (MIN_REGOFF_TO_REGON_DELAY * NSEC_PER_MSEC))) {
-		pr_err("%s: WL_REG_ON requested within %u ms of last WL_REG_OFF !"
+		pr_info("%s: WL_REG_ON requested within %u ms of last WL_REG_OFF !"
 			" curts=%llu ns; wl_after_regoff_ts=%llu ns\n", __func__,
 			MIN_REGOFF_TO_REGON_DELAY, curts, wbrc_data->wl_after_regoff_ts);
 	}
@@ -980,33 +980,33 @@ wl2wbrc_wlan_before_regon(void)
 	wbrc_data->wl_regon_inprogress = TRUE;
 	if (wbrc_data->bt_regoff_inprogress) {
 		WBRC_ONOFF_UNLOCK(wbrc_data);
-		pr_err("%s:wait for BT regoff to finish... \n", __func__);
+		pr_info("%s:wait for BT regoff to finish... \n", __func__);
 		tmo_ret = wbrc_wait_on_condition(&wbrc_data->onoff_waitq,
 			WBRC_ONOFF_WAIT_TIMEOUT, &wbrc_data->bt_regoff_inprogress, FALSE);
 		if (tmo_ret <= 0) {
-			pr_err("%s: wait for BT regoff to finish timed out !\n", __func__);
+			pr_info("%s: wait for BT regoff to finish timed out !\n", __func__);
 		} else {
-			pr_err("%s:BT regoff finished \n", __func__);
+			pr_info("%s:BT regoff finished \n", __func__);
 		}
 		WBRC_ONOFF_LOCK(wbrc_data);
 	}
 	WBRC_ONOFF_UNLOCK(wbrc_data);
 
-	pr_err("%s: delay %u ms \n", __func__, MIN_REGOFF_TO_REGON_DELAY);
+	pr_info("%s: delay %u ms \n", __func__, MIN_REGOFF_TO_REGON_DELAY);
 	wbrc_delay(MIN_REGOFF_TO_REGON_DELAY);
 
 	curts = wbrc_sysuptime_ns();
 	if (wbrc_data->bt_after_regoff_ts && curts &&
 		wbrc_data->bt_after_regoff_ts < curts) {
-		pr_err("%s: delta b/w last BT_REG_OFF and this WL_REG_ON = %llu ns\n",
+		pr_info("%s: delta b/w last BT_REG_OFF and this WL_REG_ON = %llu ns\n",
 			__func__, curts - wbrc_data->bt_after_regoff_ts);
 	}
 	if (wbrc_data->wl_after_regoff_ts && curts &&
 		wbrc_data->wl_after_regoff_ts < curts) {
-		pr_err("%s: delta b/w last WL_REG_OFF and this WL_REG_ON = %llu ns\n",
+		pr_info("%s: delta b/w last WL_REG_OFF and this WL_REG_ON = %llu ns\n",
 			__func__, curts - wbrc_data->wl_after_regoff_ts);
 	}
-	pr_err("%s: exit \n", __func__);
+	pr_info("%s: exit \n", __func__);
 }
 
 void
@@ -1018,11 +1018,11 @@ wl2wbrc_wlan_after_regon(void)
 		return;
 	}
 
-	pr_err("%s: enter \n", __func__);
+	pr_info("%s: enter \n", __func__);
 	WBRC_ONOFF_LOCK(wbrc_data);
 	wbrc_data->wl_regon_inprogress = FALSE;
 	WBRC_ONOFF_UNLOCK(wbrc_data);
-	pr_err("%s: exit \n", __func__);
+	pr_info("%s: exit \n", __func__);
 }
 
 static void
@@ -1031,23 +1031,23 @@ bt2wbrc_bt_before_regoff(void)
 	struct wbrc_pvt_data *wbrc_data = g_wbrc_data;
 	int tmo_ret = 0;
 
-	pr_err("%s: enter \n", __func__);
+	pr_info("%s: enter \n", __func__);
 	WBRC_ONOFF_LOCK(wbrc_data);
 	if (wbrc_data->wl_regon_inprogress) {
 		WBRC_ONOFF_UNLOCK(wbrc_data);
-		pr_err("%s: wait for WL regon to finish... \n", __func__);
+		pr_info("%s: wait for WL regon to finish... \n", __func__);
 		tmo_ret = wbrc_wait_on_condition(&wbrc_data->onoff_waitq,
 			WBRC_ONOFF_WAIT_TIMEOUT, &wbrc_data->wl_regon_inprogress, FALSE);
 		if (tmo_ret <= 0) {
-			pr_err("%s: wait for WL regon to finish timed out !\n", __func__);
+			pr_info("%s: wait for WL regon to finish timed out !\n", __func__);
 		} else {
-			pr_err("%s: WL regon finished \n", __func__);
+			pr_info("%s: WL regon finished \n", __func__);
 		}
 		WBRC_ONOFF_LOCK(wbrc_data);
 	}
 	wbrc_data->bt_regoff_inprogress = TRUE;
 	WBRC_ONOFF_UNLOCK(wbrc_data);
-	pr_err("%s: exit \n", __func__);
+	pr_info("%s: exit \n", __func__);
 }
 
 static void
@@ -1056,11 +1056,11 @@ bt2wbrc_bt_after_regoff(void)
 	struct wbrc_pvt_data *wbrc_data = g_wbrc_data;
 
 	wbrc_data->bt_after_regoff_ts = wbrc_sysuptime_ns();
-	pr_err("%s: enter \n", __func__);
+	pr_info("%s: enter \n", __func__);
 	WBRC_ONOFF_LOCK(wbrc_data);
 	wbrc_data->bt_regoff_inprogress = FALSE;
 	WBRC_ONOFF_UNLOCK(wbrc_data);
-	pr_err("%s: exit \n", __func__);
+	pr_info("%s: exit \n", __func__);
 
 }
 
@@ -1072,13 +1072,13 @@ bt2wbrc_bt_before_regon(void)
 	unsigned long long curts = 0;
 
 	curts = wbrc_sysuptime_ns();
-	pr_err("%s: enter \n", __func__);
+	pr_info("%s: enter \n", __func__);
 
 	if (wbrc_data->wl_after_regoff_ts && curts &&
 		(wbrc_data->wl_after_regoff_ts < curts) &&
 		((curts - wbrc_data->wl_after_regoff_ts) <
 		 (MIN_REGOFF_TO_REGON_DELAY * NSEC_PER_MSEC))) {
-		pr_err("%s: BT_REG_ON requested within %u ms of last WL_REG_OFF !"
+		pr_info("%s: BT_REG_ON requested within %u ms of last WL_REG_OFF !"
 			" curts=%llu ns; wl_after_regoff_ts=%llu ns\n", __func__,
 			MIN_REGOFF_TO_REGON_DELAY, curts, wbrc_data->wl_after_regoff_ts);
 	}
@@ -1086,7 +1086,7 @@ bt2wbrc_bt_before_regon(void)
 		(wbrc_data->bt_after_regoff_ts < curts) &&
 		((curts - wbrc_data->bt_after_regoff_ts) <
 		 (MIN_REGOFF_TO_REGON_DELAY * NSEC_PER_MSEC))) {
-		pr_err("%s: BT_REG_ON requested within %u ms of last BT_REG_OFF !"
+		pr_info("%s: BT_REG_ON requested within %u ms of last BT_REG_OFF !"
 			" curts=%llu ns; bt_after_regoff_ts=%llu ns\n", __func__,
 			MIN_REGOFF_TO_REGON_DELAY, curts, wbrc_data->bt_after_regoff_ts);
 	}
@@ -1095,34 +1095,34 @@ bt2wbrc_bt_before_regon(void)
 	wbrc_data->bt_regon_inprogress = TRUE;
 	if (wbrc_data->wl_regoff_inprogress) {
 		WBRC_ONOFF_UNLOCK(wbrc_data);
-		pr_err("%s:wait for WL regoff to finish... \n", __func__);
+		pr_info("%s:wait for WL regoff to finish... \n", __func__);
 		tmo_ret = wbrc_wait_on_condition(&wbrc_data->onoff_waitq,
 			WBRC_ONOFF_WAIT_TIMEOUT, &wbrc_data->wl_regoff_inprogress, FALSE);
 		if (tmo_ret <= 0) {
-			pr_err("%s: wait for WL regoff to finish timed out !\n", __func__);
+			pr_info("%s: wait for WL regoff to finish timed out !\n", __func__);
 		} else {
-			pr_err("%s:WL regoff finished \n", __func__);
+			pr_info("%s:WL regoff finished \n", __func__);
 		}
 		WBRC_ONOFF_LOCK(wbrc_data);
 	}
 	WBRC_ONOFF_UNLOCK(wbrc_data);
 
-	pr_err("%s: delay %u ms \n", __func__, MIN_REGOFF_TO_REGON_DELAY);
+	pr_info("%s: delay %u ms \n", __func__, MIN_REGOFF_TO_REGON_DELAY);
 	wbrc_delay(MIN_REGOFF_TO_REGON_DELAY);
 
 	curts = wbrc_sysuptime_ns();
 	if (wbrc_data->wl_after_regoff_ts && curts &&
 		wbrc_data->wl_after_regoff_ts < curts) {
-		pr_err("%s: delta b/w last WL_REG_OFF and this BT_REG_ON = %llu ns\n",
+		pr_info("%s: delta b/w last WL_REG_OFF and this BT_REG_ON = %llu ns\n",
 			__func__, curts - wbrc_data->wl_after_regoff_ts);
 	}
 	if (wbrc_data->bt_after_regoff_ts && curts &&
 		wbrc_data->bt_after_regoff_ts < curts) {
-		pr_err("%s: delta b/w last BT_REG_OFF and this BT_REG_ON = %llu ns\n",
+		pr_info("%s: delta b/w last BT_REG_OFF and this BT_REG_ON = %llu ns\n",
 			__func__, curts - wbrc_data->bt_after_regoff_ts);
 	}
 
-	pr_err("%s: exit \n", __func__);
+	pr_info("%s: exit \n", __func__);
 }
 
 static void
@@ -1130,11 +1130,11 @@ bt2wbrc_bt_after_regon(void)
 {
 	struct wbrc_pvt_data *wbrc_data = g_wbrc_data;
 
-	pr_err("%s: enter \n", __func__);
+	pr_info("%s: enter \n", __func__);
 	WBRC_ONOFF_LOCK(wbrc_data);
 	wbrc_data->bt_regon_inprogress = FALSE;
 	WBRC_ONOFF_UNLOCK(wbrc_data);
-	pr_err("%s: exit \n", __func__);
+	pr_info("%s: exit \n", __func__);
 
 }
 

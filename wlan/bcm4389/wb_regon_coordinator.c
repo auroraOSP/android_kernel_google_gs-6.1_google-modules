@@ -269,13 +269,13 @@ static int wbrc_bt_dev_open(struct inode *inodep, struct file *filep)
 	WBRC_LOCK(wbrc_mutex);
 	wbrc_data = g_wbrc_data;
 	if (!wbrc_data) {
-		pr_err("%s: wbrc not inited !\n", __func__);
+		pr_info("%s: wbrc not inited !\n", __func__);
 		WBRC_UNLOCK(wbrc_mutex);
 		return -EFAULT;
 	}
 
 	if (wbrc_data->bt_dev_opened) {
-		pr_err("%s already opened\n", __func__);
+		pr_info("%s already opened\n", __func__);
 		WBRC_UNLOCK(wbrc_mutex);
 		return -EFAULT;
 	}
@@ -294,7 +294,7 @@ static int wbrc_bt_dev_open(struct inode *inodep, struct file *filep)
 		wbrc_reset_wait_on_condition(&wbrc_data->wlan_on_waitq,
 			&wbrc_data->wlan_on_ack, TRUE);
 		if (wbrc_data->wlan_on_ack == FALSE) {
-			pr_err("%s: WLAN ON timeout\n", __func__);
+			pr_info("%s: WLAN ON timeout\n", __func__);
 		} else {
 			pr_info("%s: got wlan_on_ack\n", __func__);
 		}

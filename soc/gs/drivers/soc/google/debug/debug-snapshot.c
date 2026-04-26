@@ -451,7 +451,7 @@ static int dbg_snapshot_rmem_setup(struct device *dev)
 
 		en = of_device_is_available(rmem_np);
 		if (!en) {
-			dev_err(dev, "%s item is disabled, Skip alloc reserved memory\n",
+			dev_dbg(dev, "%s item is disabled, Skip alloc reserved memory\n",
 					rmem_np->name);
 			continue;
 		}

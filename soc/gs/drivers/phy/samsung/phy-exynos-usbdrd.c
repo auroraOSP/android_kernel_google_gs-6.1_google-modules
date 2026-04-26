@@ -1491,7 +1491,7 @@ static void exynos_usbdrd_pipe3_init(struct exynos_usbdrd_phy *phy_drd)
 			dev_info(phy_drd->dev, "%s: phy port1[%d]\n", __func__,
 				 phy_drd->usbphy_info.used_phy_port);
 		} else {
-			dev_err(phy_drd->dev, "non-DT: PHY CON Selection\n");
+			dev_dbg(phy_drd->dev, "non-DT: PHY CON Selection\n");
 		}
 	}
 
@@ -2293,13 +2293,13 @@ static int exynos_usbdrd_phy_probe(struct platform_device *pdev)
 	ret = of_property_read_u32(dev->of_node,
 				   "pmu_offset_tcxobuf", &pmu_offset_tcxo);
 	if (ret < 0) {
-		dev_err(dev, "couldn't read pmu_offset_tcxo on %s node, error = %d\n",
+		dev_dbg(dev, "couldn't read pmu_offset_tcxo on %s node, error = %d\n",
 			dev->of_node->name, ret);
 	}
 	ret = of_property_read_u32(dev->of_node,
 				   "pmu_mask_tcxobuf", &pmu_mask_tcxo);
 	if (ret < 0) {
-		dev_err(dev, "couldn't read pmu_mask_tcxo on %s node, error = %d\n",
+		dev_dbg(dev, "couldn't read pmu_mask_tcxo on %s node, error = %d\n",
 			dev->of_node->name, ret);
 		pmu_mask_tcxo = 0;
 	} else {
@@ -2309,7 +2309,7 @@ static int exynos_usbdrd_phy_probe(struct platform_device *pdev)
 	ret = of_property_read_u32(dev->of_node,
 				   "pmu_mask_pll", &pmu_mask_pll);
 	if (ret < 0) {
-		dev_err(dev, "couldn't read pmu_mask_pll on %s node, error = %d\n",
+		dev_dbg(dev, "couldn't read pmu_mask_pll on %s node, error = %d\n",
 			dev->of_node->name, ret);
 		pmu_mask_pll = 0;
 	} else {
@@ -2332,7 +2332,7 @@ static int exynos_usbdrd_phy_probe(struct platform_device *pdev)
 		else
 			gpio_direction_input(phy_drd->phy_port);
 	} else {
-		dev_err(dev, "non-DT: PHY CON Selection\n");
+		dev_dbg(dev, "non-DT: PHY CON Selection\n");
 	}
 
 	ret = exynos_usbdrd_extcon_register(phy_drd);

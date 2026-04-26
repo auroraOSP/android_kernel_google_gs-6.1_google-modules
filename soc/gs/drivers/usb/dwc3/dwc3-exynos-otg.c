@@ -779,7 +779,7 @@ int dwc3_exynos_otg_init(struct dwc3 *dwc, struct dwc3_exynos *exynos)
 
 	ret = of_property_read_u32(exynos->dev->of_node, "usb-pm-qos-int", &dotg->pm_qos_int_val);
 	if (ret < 0) {
-		dev_err(dwc->dev, "couldn't read usb-pm-qos-int %s node, error = %d\n",
+		dev_dbg(dwc->dev, "couldn't read usb-pm-qos-int %s node, error = %d\n",
 			dwc->dev->of_node->name, ret);
 		dotg->pm_qos_int_val = 0;
 	} else {

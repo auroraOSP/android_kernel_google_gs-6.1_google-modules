@@ -1048,7 +1048,7 @@ static int exynos_mipi_phy_probe(struct platform_device *pdev)
 	if (IS_ERR(phy_provider))
 		dev_err(dev, "failed to create exynos mipi-phy\n");
 	else
-		dev_err(dev, "creating exynos-mipi-phy\n");
+		dev_dbg(dev, "creating exynos-mipi-phy\n");
 
 	return PTR_ERR_OR_ZERO(phy_provider);
 }
