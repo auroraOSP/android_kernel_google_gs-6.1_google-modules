@@ -3534,7 +3534,7 @@ static int max77759_probe(struct i2c_client *client,
 
 	chip->charger_mode_votable = gvotable_election_get_handle(GBMS_MODE_VOTABLE);
 	if (IS_ERR_OR_NULL(chip->charger_mode_votable)) {
-		dev_err(&client->dev, "TCPCI: GBMS_MODE_VOTABLE get failed: %ld",
+		dev_dbg(&client->dev, "TCPCI: GBMS_MODE_VOTABLE get failed: %ld",
 			PTR_ERR(chip->charger_mode_votable));
 		if (!of_property_read_bool(dn, "gvotable-lazy-probe"))
 			return -EPROBE_DEFER;
@@ -3571,16 +3571,16 @@ static int max77759_probe(struct i2c_client *client,
 
 	chip->sbu_mux_en_gpio = of_get_named_gpio_flags(dn, "sbu-mux-en-gpio", 0, &flags);
 	if (chip->sbu_mux_en_gpio < 0) {
-		dev_err(&client->dev, "sbu-mux-en-gpio not found\n");
+		dev_dbg(&client->dev, "sbu-mux-en-gpio not found\n");
 	}
 	chip->sbu_mux_sel_gpio = of_get_named_gpio_flags(dn, "sbu-mux-sel-gpio", 0, &flags);
 	if (chip->sbu_mux_sel_gpio < 0) {
-		dev_err(&client->dev, "sbu-mux-sel-gpio not found\n");
+		dev_dbg(&client->dev, "sbu-mux-sel-gpio not found\n");
 	}
 	if (of_property_read_bool(dn, "bcl-usb-voting")) {
 		chip->bcl_usb_votable = gvotable_election_get_handle(BCL_USB_VOTABLE);
 		if (IS_ERR_OR_NULL(chip->bcl_usb_votable))
-			dev_err(&client->dev, "TCPCI: BCL_USB_VOTABLE get failed: %ld",
+			dev_dbg(&client->dev, "TCPCI: BCL_USB_VOTABLE get failed: %ld",
 				PTR_ERR(chip->bcl_usb_votable));
 	}
 	chip->dev = &client->dev;

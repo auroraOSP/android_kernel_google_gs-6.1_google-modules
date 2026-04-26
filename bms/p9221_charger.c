@@ -7179,7 +7179,7 @@ static void p9221_parse_fod(struct device *dev,
 
 	*fod_num = of_property_count_elems_of_size(node, of_name, sizeof(u8));
 	if (*fod_num <= 0) {
-		dev_err(dev, "No dt %s provided (%d)\n", of_name, *fod_num);
+		dev_dbg(dev, "No dt %s provided (%d)\n", of_name, *fod_num);
 		*fod_num = 0;
 	} else {
 		if (*fod_num > P9221R5_NUM_FOD) {

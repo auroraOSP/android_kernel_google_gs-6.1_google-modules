@@ -356,7 +356,7 @@ __init int exynos_eint_gpio_init(struct samsung_pinctrl_drv_data *d)
 	int i;
 
 	if (!d->irq) {
-		dev_err(dev, "irq number not available\n");
+		dev_dbg(dev, "irq number not available\n");
 		return -EINVAL;
 	}
 
